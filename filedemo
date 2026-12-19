@@ -1,0 +1,53 @@
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
+import java.util.List;
+
+public class FileDemo {
+
+    public static void main(String[] args) {
+        Path path = Paths.get("data", "example.txt");
+        System.out.println("Рабочий файл: " + path.toAbsolutePath());
+
+        try {
+        
+            Files.createDirectories(path.getParent());
+            String text = "Первая строка" + System.lineSeparator()
+                    + "Вторая строка" + System.lineSeparator()
+                    + "Третья строка" + System.lineSeparator();
+            Files.writeString(path, text, StandardCharsets.UTF_8);
+            System.out.println("\n[1] Файл создан, текст записан.");
+
+            String content = Files.readString(path, StandardCharsets.UTF_8);
+            System.out.println("\n[2] Содержимое файла:");
+            System.out.print(content);
+
+            String more = "Четвёртая строка" + System.lineSeparator()
+                    + "Пятая строка" + System.lineSeparator();
+            Files.writeString(path, more, StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            System.out.println("\n[3] Новые строки добавлены в конец файла.");
+
+            System.out.println("\n[4] Построчное чтение:");
+            try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+                String line;
+                int number = 1;
+                while ((line = reader.readLine()) != null) {
+                    System.out.println(number + ": " + line);
+                    number++;
+                }
+            }
+
+            List<String> lines = Files.readAllLines(path, StandardCharsets.UTF_8);
+            System.out.println("\nВсего строк в файле: " + lines.size()
+                    + ", размер: " + Files.size(path) + " байт");
+
+        } catch (IOException e) {
+            System.out.println("Ошибка при работе с файлом: " + e.getMessage());
+        }
+    }
+}
